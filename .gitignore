@@ -1,0 +1,42 @@
+# Build and packaging directories
+/build/
+/build-*/
+/stage-*/
+/deb-*/
+/rpmbuild-*/
+/*.AppDir/
+/dist/
+/deps/.cache/
+
+# Compilation and intermediate artifacts
+*.o
+*.obj
+*.velf
+*.self
+*.sfo
+*.a
+!external/**/lib/*.a
+
+# Large archive sources not required for compilation
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.zip
+
+# Sensitive user / runtime credentials
+auth.json
+*.log
+
+# System & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Packages
+*.deb
+*.rpm
+*.AppImage
+*.vpk

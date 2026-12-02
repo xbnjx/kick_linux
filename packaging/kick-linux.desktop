@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Kick Linux
+Comment=Lightweight native Kick streaming client for Linux
+Exec=kick-linux
+Icon=kick-linux
+StartupWMClass=kick-linux
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;Network;
+Keywords=kick;stream;live;video;
