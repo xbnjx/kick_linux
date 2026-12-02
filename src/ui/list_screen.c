@@ -56,9 +56,24 @@ static const char *kick_get_tab_name(int tab) {
 }
 
 static const VtLangChoice s_app_langs[] = {
-    VT_LANG_ES, VT_LANG_EN, VT_LANG_PT
+    VT_LANG_AR,    /* العربية */
+    VT_LANG_ID,    /* Bahasa Indonesia */
+    VT_LANG_BN,    /* বাংলা */
+    VT_LANG_DE,    /* Deutsch */
+    VT_LANG_EN,    /* English */
+    VT_LANG_ES,    /* Español */
+    VT_LANG_FR,    /* Français */
+    VT_LANG_HI,    /* हिन्दी */
+    VT_LANG_IT,    /* Italiano */
+    VT_LANG_JA,    /* 日本語 */
+    VT_LANG_KO,    /* 한국어 */
+    VT_LANG_PT,    /* Português */
+    VT_LANG_RU,    /* Русский */
+    VT_LANG_ZH_CN, /* 简体中文 */
+    VT_LANG_ZH_TW, /* 繁體中文 */
+    VT_LANG_UR     /* اردو */
 };
-#define APP_LANG_TOTAL 3
+#define APP_LANG_TOTAL 16
 
 static const char *s_stream_lang_codes[] = { "es", "en", "pt", "" };
 #define STREAM_LANG_TOTAL 4
@@ -151,7 +166,7 @@ static void trim_spaces(char *str) {
 
 static void trigger_search_flow(char *last_search, int *is_search_active, int *selected_idx, int *scroll_offset) {
     char query[96] = {0};
-    const char *prompt = kick_is_en() ? "Search Streamer / Channel" : "Buscar Streamer / Canal";
+    const char *prompt = kick_tr("Buscar Streamer / Canal", "Search Streamer / Channel", NULL);
     if (ui_text_input(prompt, last_search, query, sizeof query) > 0) {
         trim_spaces(query);
         if (query[0]) {
@@ -162,7 +177,7 @@ static void trigger_search_flow(char *last_search, int *is_search_active, int *s
             volatile int cancel_srch = 0;
             FetchTask task = { .cancel = &cancel_srch, .out_streams = &s_search_results };
             snprintf(task.query, sizeof task.query, "%s", query);
-            vt_ui_run_task(kick_is_en() ? "Searching Kick..." : "Buscando en Kick...", fetch_search_task, &task, &cancel_srch);
+            vt_ui_run_task(kick_tr("Buscando en Kick...", "Searching Kick...", NULL), fetch_search_task, &task, &cancel_srch);
             *selected_idx = 0;
             *scroll_offset = 0;
         }
@@ -204,7 +219,7 @@ void list_screen_run(void) {
         .cancel = &cancel_init,
         .out_streams = &s_live_streams
     };
-    vt_ui_run_task(kick_is_en() ? "Loading live streams..." : "Cargando streams en vivo...", fetch_live_task, &init_task, &cancel_init);
+    vt_ui_run_task(kick_tr("Cargando streams en vivo...", "Loading live streams...", NULL), fetch_live_task, &init_task, &cancel_init);
 
     SceCtrlData old_pad = {0};
     int last_touch_y = -1;
@@ -272,7 +287,7 @@ void list_screen_run(void) {
                 if (last_search[0]) {
                     FetchTask task = { .cancel = &cancel_ref, .out_streams = &s_search_results };
                     snprintf(task.query, sizeof task.query, "%s", last_search);
-                    vt_ui_run_task(kick_is_en() ? "Searching Kick..." : "Buscando en Kick...", fetch_search_task, &task, &cancel_ref);
+                    vt_ui_run_task(kick_tr("Buscando en Kick...", "Searching Kick...", NULL), fetch_search_task, &task, &cancel_ref);
                 }
             } else if (current_tab == TAB_LIVE) {
                 FetchTask task = { .page = 1, .cancel = &cancel_ref, .out_streams = &s_live_streams };
@@ -382,7 +397,7 @@ void list_screen_run(void) {
                     if (kick_auth_is_logged_in()) {
                         volatile int cancel_f = 0;
                         FetchTask f_task = { .cancel = &cancel_f, .out_streams = &s_following_streams };
-                        vt_ui_run_task(kick_is_en() ? "Loading followed..." : "Cargando seguidos...", fetch_following_task, &f_task, &cancel_f);
+                        vt_ui_run_task(kick_tr("Cargando seguidos...", "Loading followed...", NULL), fetch_following_task, &f_task, &cancel_f);
                     }
                 }
             }
@@ -458,7 +473,7 @@ void list_screen_run(void) {
                                     if (kick_auth_is_logged_in()) {
                                         volatile int cancel_f = 0;
                                         FetchTask f_task = { .cancel = &cancel_f, .out_streams = &s_following_streams };
-                                        vt_ui_run_task(kick_is_en() ? "Loading followed..." : "Cargando seguidos...", fetch_following_task, &f_task, &cancel_f);
+                                        vt_ui_run_task(kick_tr("Cargando seguidos...", "Loading followed...", NULL), fetch_following_task, &f_task, &cancel_f);
                                     }
                                 }
                             } else if (opt == 6) {
@@ -517,7 +532,7 @@ void list_screen_run(void) {
                         if (kick_auth_is_logged_in()) {
                             volatile int cancel_f = 0;
                             FetchTask f_task = { .cancel = &cancel_f, .out_streams = &s_following_streams };
-                            vt_ui_run_task(kick_is_en() ? "Loading followed..." : "Cargando seguidos...", fetch_following_task, &f_task, &cancel_f);
+                            vt_ui_run_task(kick_tr("Cargando seguidos...", "Loading followed...", NULL), fetch_following_task, &f_task, &cancel_f);
                         }
                     }
                 }
@@ -577,7 +592,7 @@ void list_screen_run(void) {
                 if (kick_auth_is_logged_in()) {
                     volatile int cancel_f = 0;
                     FetchTask f_task = { .cancel = &cancel_f, .out_streams = &s_following_streams };
-                    vt_ui_run_task(kick_is_en() ? "Loading followed..." : "Cargando seguidos...", fetch_following_task, &f_task, &cancel_f);
+                    vt_ui_run_task(kick_tr("Cargando seguidos...", "Loading followed...", NULL), fetch_following_task, &f_task, &cancel_f);
                 }
             }
         }
@@ -620,7 +635,7 @@ do_render:
             vt_ui_text(sb_x + 42, sb_y + 11, VT_COLOR_TEXT, 0.90f, sdisp);
         } else {
             vt_ui_text(sb_x + 42, sb_y + 11, VT_COLOR_MUTED, 0.90f,
-                       kick_is_en() ? "Search channel or streamer..." : "Buscar canal o streamer...");
+                       kick_tr("Buscar canal o streamer...", "Search channel or streamer...", NULL));
         }
 
         /* "Mi canal" Green Button (Right side, styled like follow button) */
@@ -656,18 +671,18 @@ do_render:
                 vt_ui_rect(bx, by, bw, 130, VT_COLOR_SURFACE);
                 vt_ui_rect(bx, by, 4, 130, VT_COLOR_ACCENT);
                 vt_ui_text(bx + 24, by + 22, VT_COLOR_TEXT, 1.15f,
-                           kick_is_en() ? "Search Kick" : "Búsqueda en Kick");
+                           kick_tr("Búsqueda en Kick", "Search Kick", NULL));
                 if (last_search[0]) {
                     char sline[160];
                     snprintf(sline, sizeof sline,
-                             kick_is_en() ? "No results found for \"%s\"" : "No se encontraron resultados para \"%s\"",
+                             kick_tr("No se encontraron resultados para \"%s\"",
+                                     "No results found for \"%s\"", NULL),
                              last_search);
                     vt_ui_text(bx + 24, by + 58, VT_COLOR_MUTED, 0.90f, sline);
                 } else {
                     vt_ui_draw_btn_icon(VT_BTN_SQUARE, (float)(bx + 24), (float)(by + 58), 20.0f);
                     vt_ui_text(bx + 52, by + 58, VT_COLOR_MUTED, 0.90f,
-                               kick_is_en() ? "Press Square or tap search bar to search." :
-                                              "Pulsa Cuadrado o toca la barra para buscar.");
+                               kick_tr("Pulsa Cuadrado o toca la barra para buscar.", "Press Square or tap search bar to search.", NULL));
                 }
                 vt_ui_draw_btn_icon(VT_BTN_CIRCLE, (float)(bx + 24), (float)(by + 92), 20.0f);
                 vt_ui_text(bx + 52, by + 93, VT_COLOR_ACCENT, 0.85f,

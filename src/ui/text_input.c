@@ -202,7 +202,7 @@ int ui_text_input_ex2(const char *title, const char *initial,
                       UiTextInputBgFn post_fn,
                       void *arg) {
     if (!out || out_max < 2) return -1;
-    if (!title) title = kick_is_en() ? "Enter text" : "Ingresar texto";
+    if (!title) title = kick_tr("Ingresar texto", "Enter text", NULL);
 
 #ifdef __linux__
     char live_text[IME_LIVE_UTF8_CAPACITY];

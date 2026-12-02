@@ -8,6 +8,7 @@ Cliente nativo y ligero de **Kick.com** para **Linux (`x86_64` y `x86` de 32 bit
 - **Interfaz con ratón y tactil**: Navegación directa por clics, arrastre táctil/ratón sobre el contenido, rueda del ratón y barras de scroll arrastrables en canales en vivo, seguidos, VODs y clips.
 - **Inicio de sesión persistente**: Vinculación mediante código QR o navegador (`xdg-open`). La sesión, el historial y los ajustes se guardan en `~/.config/kick-linux/`.
 - **VODs y Clips**: Soporte completo para directos, VODs (con barra de tiempo precisa) y pestaña opcional de Clips activable desde **Ajustes** (recomendada para equipos con decodificación estable).
+- **Selector de idioma multilingüe (16 idiomas)**: Interfaz en **inglés (`English`) por defecto**, con selector en **Settings / Ajustes** ordenado alfabéticamente y mostrado en el idioma nativo de cada opción para identificarlo fácilmente: `العربية` (Árabe), `Bahasa Indonesia` (Indonesio), `বাংলা` (Bengalí), `Deutsch` (Alemán), `English` (Inglés), `Español`, `Français` (Francés), `हिन्दी` (Hindi), `Italiano`, `日本語` (Japonés), `한국어` (Coreano), `Português` (Portugués), `Русский` (Ruso), `简体中文` (Chino simplificado), `繁體中文` (Chino mandarín / tradicional) y `اردو` (Urdú).
 - **Empaquetado multiplataforma Linux**: Scripts listos para generar `.deb`, `.rpm` y `AppImage` para 64 bits (`x86_64`) y 32 bits (`x86`/`i386`/`i686`).
 
 ---

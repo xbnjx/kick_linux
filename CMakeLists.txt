@@ -46,6 +46,7 @@ set(KICK_COMMON_SOURCES
   src/ui/log_screen.c
   src/ui/strings.c
   src/ui/strings_table.c
+  src/ui/kick_i18n.c
   src/ui/strings_es.c
   src/ui/strings_en.c
   src/ui/strings_pt.c

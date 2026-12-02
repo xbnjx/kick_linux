@@ -50,12 +50,56 @@ static char g_emoji_failed[VT_FONT_COUNT];
 static FT_Library g_ft;
 static FT_Face g_face_main, g_face_emoji;
 
+#ifdef __linux__
+#define VT_FALLBACK_MAX 4
+static const char *const g_fallback_candidates[VT_FALLBACK_MAX][4] = {
+    {
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf"
+    },
+    {
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansDevanagari-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        NULL
+    },
+    {
+        "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansBengali-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        NULL
+    },
+    {
+        "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSansArabic-Regular.ttf",
+        NULL
+    }
+};
+static FT_Face g_face_fallback[VT_FALLBACK_MAX];
+static const char *g_fallback_path[VT_FALLBACK_MAX];
+static vita2d_font *g_fallback[VT_FALLBACK_MAX][VT_FONT_COUNT];
+static char g_fallback_failed[VT_FALLBACK_MAX][VT_FONT_COUNT];
+#endif
+
 static void open_coverage_faces(void) {
     if (FT_Init_FreeType(&g_ft) != 0) { g_ft = NULL; return; }
     if (FT_New_Face(g_ft, "app0:font.ttf", 0, &g_face_main) != 0)
         g_face_main = NULL;
     if (FT_New_Face(g_ft, "app0:emoji.ttf", 0, &g_face_emoji) != 0)
         g_face_emoji = NULL;
+#ifdef __linux__
+    for (int k = 0; k < VT_FALLBACK_MAX; k++) {
+        for (int c = 0; c < 4 && g_fallback_candidates[k][c]; c++) {
+            if (FT_New_Face(g_ft, g_fallback_candidates[k][c], 0, &g_face_fallback[k]) == 0) {
+                g_fallback_path[k] = g_fallback_candidates[k][c];
+                break;
+            }
+        }
+    }
+#endif
     vt_log("ui: coverage faces main=%d emoji=%d", g_face_main != NULL,
            g_face_emoji != NULL);
 }
@@ -195,12 +239,24 @@ void vt_ui_term(void) {
         g_fonts[i] = NULL;
         if (g_emoji[i]) vita2d_free_font(g_emoji[i]);
         g_emoji[i] = NULL;
+#ifdef __linux__
+        for (int k = 0; k < VT_FALLBACK_MAX; k++) {
+            if (g_fallback[k][i]) vita2d_free_font(g_fallback[k][i]);
+            g_fallback[k][i] = NULL;
+        }
+#endif
     }
     if (g_pgf) vita2d_free_pgf(g_pgf);
     g_pgf = NULL;
     if (g_face_main) FT_Done_Face(g_face_main);
     if (g_face_emoji) FT_Done_Face(g_face_emoji);
     g_face_main = g_face_emoji = NULL;
+#ifdef __linux__
+    for (int k = 0; k < VT_FALLBACK_MAX; k++) {
+        if (g_face_fallback[k]) FT_Done_Face(g_face_fallback[k]);
+        g_face_fallback[k] = NULL;
+    }
+#endif
     if (g_ft) FT_Done_FreeType(g_ft);
     g_ft = NULL;
 }
@@ -227,6 +283,17 @@ static vita2d_font *emoji_font(VtFontSlot s) {
     }
     return g_emoji[s];
 }
+
+#ifdef __linux__
+static vita2d_font *fallback_font(int k, VtFontSlot s) {
+    if (k < 0 || k >= VT_FALLBACK_MAX || !g_fallback_path[k]) return NULL;
+    if (!g_fallback[k][s] && !g_fallback_failed[k][s]) {
+        g_fallback[k][s] = vita2d_load_font_file(g_fallback_path[k]);
+        if (!g_fallback[k][s]) g_fallback_failed[k][s] = 1;
+    }
+    return g_fallback[k][s];
+}
+#endif
 
 /* Decodes one UTF-8 sequence. Returns its byte length (1 for an invalid
  * lead byte, so the caller always advances) and writes the code point. */
@@ -279,6 +346,16 @@ static int glyph_source(unsigned int cp) {
         src = have_main ? 0 : have_emoji ? 1 : -1;
     /* Without coverage faces, fall back to a plain range guess. */
     if (!g_face_main && !g_face_emoji) src = cp >= 0x1f000 ? 1 : 0;
+#ifdef __linux__
+    if (src < 0 && cp <= 0xffff) {
+        for (int k = 0; k < VT_FALLBACK_MAX; k++) {
+            if (g_face_fallback[k] && FT_Get_Char_Index(g_face_fallback[k], cp)) {
+                src = 2 + k;
+                break;
+            }
+        }
+    }
+#endif
     /* vita2d's UTF-8 reader stops at three bytes: an astral code point it
      * is handed comes out as four .notdef boxes. Only the emoji block has a
      * PUA remap (text_runs), so every other astral code point — the 471
@@ -390,7 +467,11 @@ static int text_runs(int x, int y, unsigned int color, VtFontSlot s,
         }
         run[n] = '\0';
         if (!n) continue;
-        vita2d_font *f = src == 1 ? emoji_font(s) : g_fonts[s];
+        vita2d_font *f = src == 1 ? emoji_font(s)
+#ifdef __linux__
+                       : src >= 2 ? fallback_font(src - 2, s)
+#endif
+                                  : g_fonts[s];
         if (!f) f = g_fonts[s]; /* no emoji font: the box is still better
                                  * than silently losing the character */
         if (draw) vita2d_font_draw_text(f, cursor, baseline, color, px, run);

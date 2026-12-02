@@ -86,11 +86,11 @@ void channel_screen_run(const char *channel_slug, const char *username_hint) {
 
     char load_msg[128];
     snprintf(load_msg, sizeof load_msg,
-             kick_is_en() ? "Loading channel %s..." : "Cargando canal %s...",
+             kick_tr("Cargando canal %s...", "Loading channel %s...", NULL),
              (username_hint && *username_hint) ? username_hint : channel_slug);
     int res = vt_ui_run_task(load_msg, fetch_channel_task, &init_task, &cancel_init);
     if (cancel_init || res != 0) {
-        if (!cancel_init) vt_ui_toast(kick_is_en() ? "Failed to load channel" : "No se pudo cargar el canal", channel_slug, 60);
+        if (!cancel_init) vt_ui_toast(kick_tr("No se pudo cargar el canal", "Failed to load channel", NULL), channel_slug, 60);
         return;
     }
 
@@ -130,7 +130,7 @@ void channel_screen_run(const char *channel_slug, const char *username_hint) {
                 if (ev.x >= dx + 24 && ev.x <= dx + 214 && ev.y >= dy + 110 && ev.y <= dy + 152) {
                     kick_api_unfollow_channel(s_channel.slug);
                     confirm_unfollow_dialog = 0;
-                    vt_ui_toast(kick_is_en() ? "Unfollowed" : "Dejaste de seguir a", s_channel.username, 30);
+                    vt_ui_toast(kick_tr("Dejaste de seguir a", "Unfollowed", NULL), s_channel.username, 30);
                 } else if (ev.x >= dx + 240 && ev.x <= dx + 430 && ev.y >= dy + 110 && ev.y <= dy + 152) {
                     confirm_unfollow_dialog = 0;
                 } else if (ev.x < dx || ev.x > dx + dw || ev.y < dy || ev.y > dy + dh) {
@@ -140,7 +140,7 @@ void channel_screen_run(const char *channel_slug, const char *username_hint) {
             if (pressed & SCE_CTRL_CROSS) {
                 kick_api_unfollow_channel(s_channel.slug);
                 confirm_unfollow_dialog = 0;
-                vt_ui_toast(kick_is_en() ? "Unfollowed" : "Dejaste de seguir a", s_channel.username, 30);
+                vt_ui_toast(kick_tr("Dejaste de seguir a", "Unfollowed", NULL), s_channel.username, 30);
             } else if (pressed & SCE_CTRL_CIRCLE) {
                 confirm_unfollow_dialog = 0;
             }
@@ -399,7 +399,7 @@ render_channel:
         /* Back Button */
         int bb_x = 16, bb_y = 35, bb_w = 95, bb_h = 40;
         vt_ui_rect(bb_x, bb_y, bb_w, bb_h, VT_COLOR_RAISED);
-        const char *back_lbl = kick_is_en() ? "Back" : "Volver";
+        const char *back_lbl = kick_tr("Volver", "Back", NULL);
         float cir_sz = 18.0f;
         float cir_w = vt_ui_btn_icon_width(VT_BTN_CIRCLE, cir_sz);
         int gap_b = (cir_w > 0.0f) ? 6 : 0;
@@ -437,10 +437,10 @@ render_channel:
         /* Status indicator */
         if (s_channel.is_live) {
             vt_ui_rect(av_x + av_size + 16, 76, 75, 20, VT_COLOR_DANGER);
-            vt_ui_text(av_x + av_size + 22, 78, VT_COLOR_TEXT, 0.70f, kick_is_en() ? "LIVE" : "EN VIVO");
+            vt_ui_text(av_x + av_size + 22, 78, VT_COLOR_TEXT, 0.70f, kick_tr("EN VIVO", "LIVE", NULL));
         } else {
             vt_ui_text(av_x + av_size + 16, 76, VT_COLOR_MUTED, 0.75f,
-                       kick_is_en() ? "Verified channel" : "Canal verificado");
+                       kick_tr("Canal verificado", "Verified channel", NULL));
         }
 
         /* Follow Button (Right Header, hidden if viewing own channel) */
@@ -455,14 +455,14 @@ render_channel:
             if (is_following) {
                 vt_ui_rect(fbtn_x, fbtn_y, fbtn_w, fbtn_h, VT_COLOR_FOCUS);
                 vt_ui_rect(fbtn_x, fbtn_y, 4, fbtn_h, VT_COLOR_ACCENT);
-                const char *ftxt = kick_is_en() ? "FOLLOWING" : "SIGUIENDO";
+                const char *ftxt = kick_tr("SIGUIENDO", "FOLLOWING", NULL);
                 int ftw = vt_ui_text_width(0.88f, ftxt);
                 int sx = fbtn_x + (fbtn_w - ((int)sq_w + gap_f + ftw)) / 2;
                 if (sq_w > 0.0f) vt_ui_draw_btn_icon(VT_BTN_SQUARE, (float)sx, (float)(fbtn_y + 11), sq_sz);
                 vt_ui_text(sx + (int)sq_w + gap_f, fbtn_y + 11, VT_COLOR_ACCENT, 0.88f, ftxt);
             } else {
                 vt_ui_rect(fbtn_x, fbtn_y, fbtn_w, fbtn_h, VT_COLOR_ACCENT);
-                const char *ftxt = kick_is_en() ? "FOLLOW" : "SEGUIR";
+                const char *ftxt = kick_tr("SEGUIR", "FOLLOW", NULL);
                 int ftw = vt_ui_text_width(0.90f, ftxt);
                 int sx = fbtn_x + (fbtn_w - ((int)sq_w + gap_f + ftw)) / 2;
                 if (sq_w > 0.0f) vt_ui_draw_btn_icon(VT_BTN_SQUARE, (float)sx, (float)(fbtn_y + 11), sq_sz);
@@ -520,16 +520,16 @@ render_channel:
                 /* Stream Details */
                 int dx = tx + tw + 24;
                 vt_ui_text(dx, cy + 24, VT_COLOR_ACCENT, 0.85f,
-                           kick_is_en() ? "BROADCASTING LIVE" : "TRANSMITIENDO EN VIVO");
+                           kick_tr("TRANSMITIENDO EN VIVO", "BROADCASTING LIVE", NULL));
                 vt_ui_text_clipped(dx, cy + 54, VT_COLOR_TEXT, 1.15f, cw - (dx - cx) - 20, s_channel.livestream.session_title);
                 if (s_channel.livestream.category_name[0]) {
                     char cstr[128];
-                    snprintf(cstr, sizeof cstr, kick_is_en() ? "Category: %s" : "Categoría: %s", s_channel.livestream.category_name);
+                    snprintf(cstr, sizeof cstr, kick_tr("Categoría: %s", "Category: %s", NULL), s_channel.livestream.category_name);
                     vt_ui_text(dx, cy + 96, VT_COLOR_MUTED, 0.90f, cstr);
                 }
 
                 char vstr[64];
-                snprintf(vstr, sizeof vstr, kick_is_en() ? "Viewers: %u" : "Espectadores: %u", s_channel.livestream.viewer_count);
+                snprintf(vstr, sizeof vstr, kick_tr("Espectadores: %u", "Viewers: %u", NULL), s_channel.livestream.viewer_count);
                 vt_ui_text(dx, cy + 126, VT_COLOR_MUTED, 0.90f, vstr);
 
                 /* Big Play Button */
@@ -538,7 +538,7 @@ render_channel:
                 vt_ui_rect(px, py, pw, ph, VT_COLOR_ACCENT);
                 float cw_sz = 22.0f;
                 float cw_w = vt_ui_btn_icon_width(VT_BTN_CROSS, cw_sz);
-                const char *w_txt = kick_is_en() ? "WATCH LIVE" : "VER EN DIRECTO";
+                const char *w_txt = kick_tr("VER EN DIRECTO", "WATCH LIVE", NULL);
                 int w_tw = vt_ui_text_width(1.05f, w_txt);
                 int tot_w = (int)cw_w + 8 + w_tw;
                 int sx_w = px + (pw - tot_w) / 2;
@@ -551,11 +551,11 @@ render_channel:
                 vt_ui_rect(cx, cy, 4, ch, VT_COLOR_BORDER);
 
                 vt_ui_text(cx + 40, cy + 35, VT_COLOR_TEXT, 1.25f,
-                           kick_is_en() ? "Channel offline" : "Canal fuera de línea");
+                           kick_tr("Canal fuera de línea", "Channel offline", NULL));
                 vt_ui_text(cx + 40, cy + 75, VT_COLOR_MUTED, 0.90f,
-                           kick_is_en() ? "The streamer is not live right now." : "El streamer no está transmitiendo en este momento.");
+                           kick_tr("El streamer no está transmitiendo en este momento.", "The streamer is not live right now.", NULL));
                 vt_ui_text(cx + 40, cy + 115, VT_COLOR_ACCENT, 0.88f,
-                           kick_is_en() ? "Tap 'Videos (VODs)' to watch past broadcasts." : "Toca 'Videos (VODs)' para ver contenido anterior.");
+                           kick_tr("Toca 'Videos (VODs)' para ver contenido anterior.", "Tap 'Videos (VODs)' to watch past broadcasts.", NULL));
             }
         } else if (sub_tab == SUBTAB_VODS || sub_tab == SUBTAB_CLIPS) {
             if (active_list->count == 0) {
@@ -592,7 +592,7 @@ render_channel:
                 /* [Anterior] Button */
                 int pb_w = 140, pb_h = 36;
                 int p_prev_x = 24, p_btn_y = pbar_y + 6;
-                const char *prev_lbl = kick_is_en() ? "Previous" : "Anterior";
+                const char *prev_lbl = kick_tr("Anterior", "Previous", NULL);
                 int prev_tw = vt_ui_text_width(0.85f, prev_lbl);
                 int prev_tx = p_prev_x + (pb_w - prev_tw) / 2;
                 if (vod_page > 0) {
@@ -607,14 +607,14 @@ render_channel:
                 /* Page indicator text in center */
                 char page_str[128];
                 snprintf(page_str, sizeof page_str,
-                         kick_is_en() ? "Page %d of %d  (%d videos)" : "Página %d de %d  (%d videos)",
+                         kick_tr("Página %d de %d  (%d videos)", "Page %d of %d  (%d videos)", NULL),
                          vod_page + 1, total_vod_pages, active_list->count);
                 int pstr_w = vt_ui_text_width(0.88f, page_str);
                 vt_ui_text((VT_SCREEN_W - pstr_w) / 2, p_btn_y + 9, VT_COLOR_TEXT, 0.88f, page_str);
 
                 /* [Siguiente] Button */
                 int p_next_x = VT_SCREEN_W - pb_w - 24;
-                const char *next_lbl = kick_is_en() ? "Next" : "Siguiente";
+                const char *next_lbl = kick_tr("Siguiente", "Next", NULL);
                 int next_tw = vt_ui_text_width(0.85f, next_lbl);
                 int next_tx = p_next_x + (pb_w - next_tw) / 2;
                 if (vod_page < total_vod_pages - 1) {
@@ -637,18 +637,17 @@ render_channel:
             vt_ui_rect(dx, dy, 4, dh, VT_COLOR_DANGER);
             char qline[128];
             snprintf(qline, sizeof qline,
-                     kick_is_en() ? "Unfollow @%s?" : "¿Dejar de seguir a @%s?",
+                     kick_tr("¿Dejar de seguir a @%s?", "Unfollow @%s?", NULL),
                      s_channel.username);
             vt_ui_text_clipped(dx + 24, dy + 28, VT_COLOR_TEXT, 1.05f, dw - 48, qline);
             vt_ui_text(dx + 24, dy + 62, VT_COLOR_MUTED, 0.82f,
-                       kick_is_en() ? "You will no longer see this channel in your following list." :
-                                      "Dejarás de ver este canal en tu lista de seguidos.");
+                       kick_tr("Dejarás de ver este canal en tu lista de seguidos.", "You will no longer see this channel in your following list.", NULL));
             vt_ui_rect(dx + 24, dy + 110, 190, 42, VT_COLOR_DANGER);
-            const char *unf_lbl = kick_is_en() ? "Unfollow" : "Dejar de seguir";
+            const char *unf_lbl = kick_tr("Dejar de seguir", "Unfollow", NULL);
             int unf_tw = vt_ui_text_width(0.88f, unf_lbl);
             vt_ui_text(dx + 24 + (190 - unf_tw) / 2, dy + 122, VT_COLOR_TEXT, 0.88f, unf_lbl);
             vt_ui_rect(dx + 240, dy + 110, 190, 42, VT_COLOR_SURFACE);
-            const char *can_lbl = kick_is_en() ? "Cancel" : "Cancelar";
+            const char *can_lbl = kick_tr("Cancelar", "Cancel", NULL);
             int can_tw = vt_ui_text_width(0.88f, can_lbl);
             vt_ui_text(dx + 240 + (190 - can_tw) / 2, dy + 122, VT_COLOR_MUTED, 0.88f, can_lbl);
         }

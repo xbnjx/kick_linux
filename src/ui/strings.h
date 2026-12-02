@@ -24,6 +24,16 @@ typedef enum {
     VT_LANG_PT, /* Brazilian Portuguese — the variant YouTube's "pt" is */
     VT_LANG_IT,
     VT_LANG_FR,
+    VT_LANG_ZH_CN,
+    VT_LANG_ZH_TW,
+    VT_LANG_HI,
+    VT_LANG_JA,
+    VT_LANG_KO,
+    VT_LANG_AR,
+    VT_LANG_BN,
+    VT_LANG_RU,
+    VT_LANG_ID,
+    VT_LANG_UR,
     VT_LANG_CHOICE_COUNT
 } VtLangChoice;
 
@@ -221,5 +231,6 @@ const char *vt_str(VtStringId id);
 const char *vt_str_in(VtLangChoice lang, VtStringId id);
 /* "de", "en", "es", ... for log lines and the test's report; "auto" for AUTO. */
 const char *vt_lang_code(VtLangChoice lang);
+const char *kick_i18n_lookup(VtLangChoice lang, const char *en);
 
 #endif

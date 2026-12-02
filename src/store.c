@@ -19,7 +19,7 @@ static int g_quality = KICK_QUALITY_360P;
 static int g_decode_mode = 0;
 static int g_clips_enabled = 0;
 static char g_lang[8] = "es";
-static char g_app_lang[8] = "es";
+static char g_app_lang[16] = "en";
 static unsigned g_rev = 1;
 
 static void ensure_dir(void) {
