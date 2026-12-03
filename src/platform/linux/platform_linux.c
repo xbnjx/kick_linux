@@ -963,6 +963,11 @@ int vita2d_font_text_width(vita2d_font *font, unsigned int size, const char *tex
     return w;
 }
 
+int vita2d_font_has_glyph(vita2d_font *font, uint32_t cp) {
+    if (!font || !font->face) return 0;
+    return FT_Get_Char_Index(font->face, cp) != 0;
+}
+
 vita2d_pgf *vita2d_load_default_pgf(void) {
     vita2d_font *f = vita2d_load_font_file("app0:assets/font.ttf");
     return (vita2d_pgf *)f;

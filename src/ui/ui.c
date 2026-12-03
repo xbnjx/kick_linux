@@ -98,6 +98,26 @@ static void open_coverage_faces(void) {
                 break;
             }
         }
+        if (!g_face_fallback[k]) {
+            static const char *const fc_cmds[VT_FALLBACK_MAX] = {
+                "fc-match -f '%{file}' :lang=zh-cn 2>/dev/null",
+                "fc-match -f '%{file}' :lang=hi 2>/dev/null",
+                "fc-match -f '%{file}' :lang=bn 2>/dev/null",
+                "fc-match -f '%{file}' :lang=ar 2>/dev/null"
+            };
+            static char fc_buf[VT_FALLBACK_MAX][512];
+            FILE *fp = popen(fc_cmds[k], "r");
+            if (fp) {
+                if (fgets(fc_buf[k], sizeof(fc_buf[k]), fp)) {
+                    size_t len = strlen(fc_buf[k]);
+                    while (len > 0 && (fc_buf[k][len - 1] == '\n' || fc_buf[k][len - 1] == '\r'))
+                        fc_buf[k][--len] = '\0';
+                    if (len > 0 && FT_New_Face(g_ft, fc_buf[k], 0, &g_face_fallback[k]) == 0)
+                        g_fallback_path[k] = fc_buf[k];
+                }
+                pclose(fp);
+            }
+        }
     }
 #endif
     vt_log("ui: coverage faces main=%d emoji=%d", g_face_main != NULL,
@@ -337,15 +357,24 @@ static int in_emoji_block(unsigned int cp) {
 static int glyph_source(unsigned int cp) {
     if (cp == 0x200d || (cp >= 0xfe00 && cp <= 0xfe0f)) return -1;
     if (cp < 0x80) return 0; /* ASCII: never worth a lookup */
+#ifdef __linux__
+    int have_main = vita2d_font_has_glyph(g_fonts[0], cp);
+    int have_emoji = vita2d_font_has_glyph(emoji_font(0), cp);
+#else
     int have_main = g_face_main && FT_Get_Char_Index(g_face_main, cp);
     int have_emoji = g_face_emoji && FT_Get_Char_Index(g_face_emoji, cp);
+#endif
     int src;
     if (in_emoji_block(cp))
         src = have_emoji ? 1 : have_main ? 0 : -1;
     else
         src = have_main ? 0 : have_emoji ? 1 : -1;
     /* Without coverage faces, fall back to a plain range guess. */
+#ifdef __linux__
+    if (!g_fonts[0] && !emoji_font(0)) src = cp >= 0x1f000 ? 1 : 0;
+#else
     if (!g_face_main && !g_face_emoji) src = cp >= 0x1f000 ? 1 : 0;
+#endif
 #ifdef __linux__
     if (src < 0 && cp <= 0xffff) {
         for (int k = 0; k < VT_FALLBACK_MAX; k++) {

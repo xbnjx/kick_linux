@@ -55,6 +55,7 @@ vita2d_font *vita2d_load_font_file(const char *filename);
 void vita2d_free_font(vita2d_font *font);
 int vita2d_font_draw_text(vita2d_font *font, int x, int y, uint32_t color, unsigned int size, const char *text);
 int vita2d_font_text_width(vita2d_font *font, unsigned int size, const char *text);
+int vita2d_font_has_glyph(vita2d_font *font, uint32_t cp);
 
 vita2d_pgf *vita2d_load_default_pgf(void);
 void vita2d_free_pgf(vita2d_pgf *pgf);
