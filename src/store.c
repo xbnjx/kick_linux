@@ -84,6 +84,7 @@ void kick_store_load(void) {
     if (!f) f = fopen(KICK_STATE_PATH, "rb");
     if (!f) {
         vt_io_unlock();
+        save_state();
         return;
     }
     fseek(f, 0, SEEK_END);

@@ -34,6 +34,7 @@ int main(void) {
     ui_touch_init();
 
     kick_store_load();
+    vt_lang_load();
     kick_auth_init();
 
     int network_ready = (http_init() == 0);
